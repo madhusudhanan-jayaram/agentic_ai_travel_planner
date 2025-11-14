@@ -1,0 +1,205 @@
+<div class="plan-trip-container">
+  <div class="page-header">
+    <h1>Plan Your Perfect Trip</h1>
+    <p>Tell us about your dream destination and let our AI agents create a personalized itinerary</p>
+  </div>
+
+  <!-- Trip Planning Form -->
+  <mat-card class="form-card" *ngIf="!showResults">
+    <form [formGroup]="tripForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Destination -->
+      <div class="form-section">
+        <h2>Where do you want to go?</h2>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Destination</mat-label>
+          <input matInput formControlName="destination" placeholder="e.g., Paris, France">
+          <mat-icon matSuffix>location_on</mat-icon>
+          <mat-error *ngIf="tripForm.get('destination')?.hasError('required')">
+            Destination is required
+          </mat-error>
+          <mat-error *ngIf="tripForm.get('destination')?.hasError('minlength')">
+            Please enter a valid destination
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Quick Select Destinations -->
+        <div class="quick-select">
+          <p class="quick-select-label">Popular destinations:</p>
+          <mat-chip-set>
+            <mat-chip *ngFor="let dest of popularDestinations" 
+                     (click)="setDestination(dest)">
+              {{ dest }}
+            </mat-chip>
+          </mat-chip-set>
+        </div>
+      </div>
+
+      <!-- Trip Details -->
+      <div class="form-section">
+        <h2>Trip Details</h2>
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Number of Days</mat-label>
+            <input matInput type="number" formControlName="days" min="1" max="30">
+            <mat-icon matSuffix>calendar_today</mat-icon>
+            <mat-error *ngIf="tripForm.get('days')?.hasError('required')">
+              Number of days is required
+            </mat-error>
+            <mat-error *ngIf="tripForm.get('days')?.hasError('min') || tripForm.get('days')?.hasError('max')">
+              Days must be between 1 and 30
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Number of Travelers</mat-label>
+            <input matInput type="number" formControlName="travelers" min="1" max="20">
+            <mat-icon matSuffix>group</mat-icon>
+            <mat-error *ngIf="tripForm.get('travelers')?.hasError('required')">
+              Number of travelers is required
+            </mat-error>
+            <mat-error *ngIf="tripForm.get('travelers')?.hasError('min') || tripForm.get('travelers')?.hasError('max')">
+              Travelers must be between 1 and 20
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Budget -->
+      <div class="form-section">
+        <h2>What's your budget?</h2>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Budget Range</mat-label>
+          <mat-select formControlName="budget">
+            <mat-option *ngFor="let budget of budgetOptions" [value]="budget">
+              {{ budget }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>attach_money</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Interests -->
+      <div class="form-section">
+        <h2>What are your interests?</h2>
+        <p class="help-text">Select all that apply</p>
+        <div class="interests-grid">
+          <mat-checkbox 
+            *ngFor="let interest of interestOptions" 
+            [checked]="isInterestSelected(interest)"
+            (change)="toggleInterest(interest, $event)">
+            {{ interest }}
+          </mat-checkbox>
+        </div>
+        <mat-error *ngIf="tripForm.get('interests')?.hasError('required') && tripForm.get('interests')?.touched">
+          Please select at least one interest
+        </mat-error>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="form-actions">
+        <button mat-raised-button color="primary" type="submit" [disabled]="isLoading || !tripForm.valid">
+          <mat-icon>explore</mat-icon>
+          Generate Trip Plan
+        </button>
+        <button mat-button type="button" (click)="resetForm()" [disabled]="isLoading">
+          Reset
+        </button>
+      </div>
+    </form>
+  </mat-card>
+
+  <!-- Loading State -->
+  <app-loading [isLoading]="isLoading" message="Our AI agents are crafting your perfect itinerary..."></app-loading>
+
+  <!-- Results -->
+  <div class="results-container" *ngIf="showResults && tripResponse">
+    <div class="results-header">
+      <h2>Your Personalized Itinerary</h2>
+      <div class="results-actions">
+        <button mat-raised-button color="primary" (click)="downloadItinerary()">
+          <mat-icon>download</mat-icon>
+          Download
+        </button>
+        <button mat-button (click)="resetForm()">
+          <mat-icon>refresh</mat-icon>
+          Plan Another Trip
+        </button>
+      </div>
+    </div>
+
+    <!-- Trip Metadata -->
+    <mat-card class="metadata-card">
+      <div class="metadata-grid">
+        <div class="metadata-item">
+          <mat-icon>location_on</mat-icon>
+          <div>
+            <span class="label">Destination</span>
+            <span class="value">{{ tripResponse.metadata.destination }}</span>
+          </div>
+        </div>
+        <div class="metadata-item">
+          <mat-icon>calendar_today</mat-icon>
+          <div>
+            <span class="label">Duration</span>
+            <span class="value">{{ tripResponse.metadata.days }} days</span>
+          </div>
+        </div>
+        <div class="metadata-item">
+          <mat-icon>group</mat-icon>
+          <div>
+            <span class="label">Travelers</span>
+            <span class="value">{{ tripResponse.metadata.travelers }} {{ tripResponse.metadata.travelers === 1 ? 'person' : 'people' }}</span>
+          </div>
+        </div>
+        <div class="metadata-item">
+          <mat-icon>attach_money</mat-icon>
+          <div>
+            <span class="label">Budget</span>
+            <span class="value">{{ tripResponse.metadata.budget }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="interests-tags">
+        <mat-chip-set>
+          <mat-chip *ngFor="let interest of tripResponse.metadata.interests">
+            {{ interest }}
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+    </mat-card>
+
+    <!-- Agent Conversation -->
+    <mat-card class="conversation-card">
+      <h3>Agent Collaboration</h3>
+      <p class="conversation-subtitle">See how our AI agents worked together to create your plan</p>
+      
+      <mat-accordion>
+        <mat-expansion-panel *ngFor="let message of tripResponse.conversation; let i = index">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <div class="agent-header">
+                <mat-icon [style.color]="getAgentColor(message.role)">smart_toy</mat-icon>
+                <span>{{ getAgentName(message.role) }}</span>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+          <div class="message-content">
+            <pre>{{ message.content }}</pre>
+          </div>
+        </mat-expansion-panel>
+      </mat-accordion>
+    </mat-card>
+
+    <!-- Final Summary -->
+    <mat-card class="summary-card">
+      <h3>
+        <mat-icon>assignment</mat-icon>
+        Complete Itinerary
+      </h3>
+      <div class="summary-content">
+        <pre>{{ tripResponse.summary }}</pre>
+      </div>
+    </mat-card>
+  </div>
+</div>

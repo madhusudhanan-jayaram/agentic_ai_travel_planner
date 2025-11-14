@@ -1,0 +1,10 @@
+gradio==5.49.1
+fastapi==0.121.0
+uvicorn==0.38.0
+streamlit==1.37.1
+python-dotenv==0.21.0
+openai
+langchain
+langchain-openai
+pyautogen
+pytest

@@ -1,0 +1,83 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="gradient-text">Plan Your Perfect Trip</span>
+        <br />with AI-Powered Agents
+      </h1>
+      <p class="hero-subtitle">
+        Experience intelligent travel planning powered by multiple AI agents working together
+        to create your personalized journey
+      </p>
+      <div class="hero-actions">
+        <button mat-raised-button color="primary" class="btn-large" (click)="planTrip()">
+          <mat-icon>explore</mat-icon>
+          Start Planning
+        </button>
+      </div>
+    </div>
+    <div class="hero-illustration">
+      <mat-icon class="hero-icon">flight_takeoff</mat-icon>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <h2 class="section-title">Why Choose AI Travel Planner?</h2>
+    <div class="features-grid">
+      <mat-card class="feature-card" *ngFor="let feature of features">
+        <mat-icon class="feature-icon">{{ feature.icon }}</mat-icon>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.description }}</p>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- Destinations Section -->
+  <section class="destinations">
+    <h2 class="section-title">Popular Destinations</h2>
+    <div class="destinations-grid">
+      <mat-card class="destination-card" *ngFor="let destination of popularDestinations">
+        <div class="destination-emoji">{{ destination.emoji }}</div>
+        <h3>{{ destination.name }}</h3>
+        <p class="destination-country">{{ destination.country }}</p>
+        <p class="destination-description">{{ destination.description }}</p>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="how-it-works">
+    <h2 class="section-title">How It Works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Share Your Preferences</h3>
+        <p>Tell us your destination, dates, budget, and interests</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>AI Agents Collaborate</h3>
+        <p>Our planner, local expert, and summary agents work together</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Get Your Itinerary</h3>
+        <p>Receive a comprehensive, personalized travel plan</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta">
+    <div class="cta-content">
+      <h2>Ready to Start Your Adventure?</h2>
+      <p>Let our AI agents create the perfect itinerary for you</p>
+      <button mat-raised-button color="accent" class="btn-large" (click)="planTrip()">
+        <mat-icon>flight</mat-icon>
+        Plan My Trip Now
+      </button>
+    </div>
+  </section>
+</div>
